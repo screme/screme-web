@@ -8,7 +8,9 @@ with all three repositories checked out and the live site read directly.
 **Authority.** This is an **observation record**, not doctrine. Everything below was verified from
 source — repository files, Git history, and HTTP responses from `https://scre.me`. Where a
 recorded document disagrees with what was observed, the disagreement is flagged in §5 and left
-unresolved. Mirrored to Notion under *scre.me — Platform Hub*.
+unresolved. Mirrored to Notion under *scre.me — Platform Hub*. Since 2026-12-21 the Notion page is
+the canonical record for repository, deploy path and hosting facts, on Todd's direction; where this
+copy differs on those, the Notion page governs.
 
 **Where this file lives, stated precisely.** On this repository's default branch,
 `claude/sumyouman-podcast-setup-zw2lrz` (this repository has no `main`), at
@@ -180,14 +182,24 @@ The 19:15 event *deleted* rather than overlaid, which means an out-of-band overw
 site **down**, not merely age it. The drift guard repairs it within hours, but it treats the
 symptom.
 
-> **Standing operational rule, from the workflow itself:** until the second writer is removed,
+> **Standing operational rule, from the workflow itself (RETIRED 2026-10-14, see below):** until the second writer is removed,
 > **treat any merge in `sumyouman-my-taken-parasite` as an outage on scre.me.**
 >
-> **The fix:** SpinupWP → the scre.me site → Git deployment → **disable**. This is an owner action
+> **The fix as first proposed (wrong mechanism, kept as history):** SpinupWP → the scre.me site → Git deployment → **disable**. This is an owner action
 > in an authenticated console; no agent has performed it as of 2026-09-15.
 
-**⛔ The standing rule above is LIVE. A merge in `sumyouman-my-taken-parasite` is an outage here.**
-*Corrected 2026-10-03.* This document said on 2026-09-15 — and again earlier on 2026-10-03 — that
+**✅ The standing rule above is RETIRED. The second writer was disconnected on 2026-10-14.**
+*Corrected 2026-12-24.* It was a timer on the droplet, `screme-autodeploy.timer`: every 5 minutes it
+checked that repository's GitHub Pages payload and swapped its `public/` into the web root. From
+record (`DEPLOYMENT.md` in that repository): the timer was disabled at 11:10Z on Todd's
+authorization, PR #17's merge at 11:10:19Z did not overwrite the site, and PR #18 (merged 11:58Z)
+removed the payload step from both workflows. **Verified
+2026-12-24:** `sumyouman-my-taken-parasite#19` merged at 02:30:59Z, and on a 20-second poll scre.me
+stayed byte-identical through 02:38:06Z, longer than the timer's 5-minute cycle. The droplet itself
+was not re-inspected.
+**Don't re-enable the timer or re-add a payload step.**
+
+**History, superseded by the paragraph above.** *Corrected 2026-10-03.* This document said on 2026-09-15 — and again earlier on 2026-10-03 — that
 the second writer was gone and the rule retired. **Both were wrong.** On **2026-09-27**, a Claude
 session watching on a one-minute poll recorded PR #6 merging in `sumyouman-my-taken-parasite` at
 05:06:22 UTC and the scre.me web root being replaced at **05:06:55** — the fourth overwrite
@@ -204,9 +216,9 @@ deploy workflow (run 297, started 09:56:44) restored it at **09:57:26**. **Outag
 
 The earlier conclusion was an inference from the server's directory layout (*The droplet itself*
 shows `/var/www/screme/public`, not SpinupWP's `/sites/<domain>/files`). It ruled out one *shape*
-of writer and was then read as ruling out *any*. **The mechanism of the writer is still unknown** —
-the 09-27 session attributes it to the SpinupWP Git deployment; this record has not confirmed that.
-What is measured is the effect. **Finding and disconnecting it is §6 item 1.**
+of writer and was then read as ruling out *any*. The 09-27 session attributed the writer to the
+SpinupWP Git deployment. **That was wrong:** reading the droplet on 2026-10-14 showed it was
+`screme-autodeploy.timer`, now disabled. No SpinupWP deployment, webhook or deploy key was involved.
 
 ### eagle.scre.me — the FirstCall patron app, on the same droplet
 
@@ -221,7 +233,7 @@ What is measured is the effect. **Finding and disconnecting it is §6 item 1.**
 | **Source** | `screme/sumyouman-my-taken-parasite`, `main`, under `apps/firstcall/`. **Proven by content match:** the live `/legal/terms/`, `/legal/privacy/` and `/manifest.webmanifest` are byte-identical to `apps/firstcall/web/public/` once CRLF line endings are normalized — the CRLFs are the fingerprint of the deploy below. Last commit to `apps/firstcall` was `2b3b8dc` at 2026-10-01 10:27:05Z; every live file carries `Last-Modified` 10:29:22Z. |
 | **Deploy path** | **No CI.** `apps/firstcall/deploy/deploy.ps1`, run by hand on a Windows PC: `npm ci` → `npm run check` → `npm run build` → `scp` to `root@scre.me:/tmp/firstcall-deploy` → `setup.sh` on the droplet, interactive. |
 | **Targets on the droplet** | Web: **`/var/www/eagle`** (`cp -r`, no delete). API: `/opt/firstcall-api` as systemd `firstcall-api`. nginx site `/etc/nginx/sites-available/eagle.scre.me`; optional basic-auth review mode in `/etc/nginx/eagle-review.d/`. |
-| **Overlap with scre.me's deploy** | **`deploy.ps1` shares no directory with it.** scre.me writes `/var/www/screme/public`; eagle writes `/var/www/eagle`. **But this same repository is what the unexplained second writer pulls into scre.me's web root on every merge to `main`** (above) — so the repo does reach scre.me, just not through this script. |
+| **Overlap with scre.me's deploy** | **`deploy.ps1` shares no directory with it.** scre.me writes `/var/www/screme/public`; eagle writes `/var/www/eagle`. Until 2026-10-14 this same repository also reached scre.me's web root through a droplet timer on every merge to `main`; that timer is disabled (above). |
 
 **But one interaction is real, and one is latent** — read from the workflow code, not observed:
 
@@ -321,7 +333,7 @@ Hetzner and SpinupWP were evaluated and declined. `DEPLOYMENT.md` in
 was never adopted, and no agent should provision from it.
 
 **⛔ The operational follow-up below was answered WRONGLY — superseded 2026-10-03.** A measured
-overwrite on 2026-09-27 shows the second writer is live (§3). The hosting decision C-07 records —
+overwrite on 2026-09-27 showed the second writer was still live then; it was disconnected on 2026-10-14 (§3). The hosting decision C-07 records —
 DigitalOcean, not Hetzner/SpinupWP — stands; only this follow-up is withdrawn. Kept as written so
 the error is recognizable:
 
@@ -407,12 +419,9 @@ for it.
 These wait on the owner — consoles no agent holds, or settings that are Todd's to change. None is
 blocked on engineering.
 
-1. **⛔ Find and disconnect the second writer.** *Reopened 2026-10-03* — it was marked resolved on
-   2026-09-15 on an inference that a 2026-09-27 measurement disproved (§3). Every merge to `main` in
-   `sumyouman-my-taken-parasite` overwrites scre.me for up to an hour. Look first where the 09-27
-   session points — the SpinupWP dashboard, the scre.me site, its Git deployment — and if nothing is
-   there, on the droplet for a webhook, cron job or `git pull` service targeting
-   `/var/www/screme/public`. **Until it is gone, batch merges in that repository.**
+1. ~~Find and disconnect the second writer.~~ **Done 2026-10-14:** it was the droplet's
+   `screme-autodeploy.timer`, disabled at 11:10Z on Todd's authorization (§3). Merges in
+   `sumyouman-my-taken-parasite` no longer need batching.
 2. **Confirm the DigitalOcean droplet inventory** — count, sizes, regions, attached resources.
    Project console: `5c6da413-24b7-4e57-b100-cd8cee6f0ec0`. The scre.me droplet itself is now
    identified (§3); what else sits in that project is not.
